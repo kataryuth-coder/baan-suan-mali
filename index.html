@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B63F6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="บ้านสวนมะลิ">
+  <title>บ้านสวนมะลิ — สมุดบัญชีรายรับ–รายจ่ายร้านค้า</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/jpeg" href="assets/mascot-avatar.jpg">
+  <link rel="apple-touch-icon" href="assets/mascot-avatar.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Desktop / Wide-Tablet Left Navigation Rail -->
+    <aside class="side-rail" aria-label="เมนูหลัก">
+      <div class="side-brand">
+        <img src="assets/mascot-avatar.jpg" alt="มาสคอตบ้านสวนมะลิ" class="side-avatar">
+        <div>
+          <div class="brand-wordmark">บ้านสวนมะลิ <span class="sparkle" aria-hidden="true">✦</span></div>
+          <div class="brand-tagline">สมุดบัญชีร้านค้า</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="นำทางหลัก">
+        <button type="button" class="side-nav-item active" data-view="home" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 10.5L12 4L20 10.5V19C20 19.55 19.55 20 19 20H15V14H9V20H5C4.45 20 4 19.55 4 19V10.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+          </svg>
+          <span>หน้าแรก</span>
+        </button>
+        <button type="button" class="side-nav-item" data-view="summary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 19V11M12 19V5M19 19V14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>สรุปยอด</span>
+        </button>
+        <button type="button" class="side-nav-item" data-view="records">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="5" y="4" width="14" height="16" rx="2.5" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M9 9H15M9 13H15M9 17H12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>รายการทั้งหมด</span>
+        </button>
+        <button type="button" class="side-nav-item" data-view="settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M12 3V5.5M12 18.5V21M3 12H5.5M18.5 12H21M5.6 5.6L7.4 7.4M16.6 16.6L18.4 18.4M18.4 5.6L16.6 7.4M7.4 16.6L5.6 18.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>ตั้งค่า</span>
+        </button>
+      </nav>
+
+      <div class="side-quick-box">
+        <button type="button" class="pill-btn pill-primary w-full" data-action="add-income">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>เพิ่มรายรับ</span>
+        </button>
+        <button type="button" class="pill-btn pill-white w-full" data-action="add-expense">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 10H16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>เพิ่มรายจ่าย</span>
+        </button>
+        <button type="button" class="pill-btn pill-soft w-full" data-action="add-backdate">
+          <span>+ ลงรายการย้อนหลัง</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-stage">
+      <!-- Top Greeting Header -->
+      <header class="hero-header">
+        <div class="hero-top-row">
+          <div>
+            <div class="brand-wordmark mobile-brand">บ้านสวนมะลิ <span class="sparkle" aria-hidden="true">✦</span></div>
+            <h1 class="greeting-title">สวัสดีค่ะ <span class="heart-accent" aria-hidden="true">♡</span></h1>
+            <p class="greeting-sub">วันนี้มีรายรับ–รายจ่ายอะไรให้บ้านสวนมะลิช่วยจดบ้างคะ?</p>
+          </div>
+          <div class="header-right-pills">
+            <button type="button" class="icon-circle-btn" id="btnTopExport" title="ส่งออก CSV" aria-label="ส่งออกไฟล์ CSV">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4V15M12 15L8 11M12 15L16 11M5 17V18.5C5 19.3 5.7 20 6.5 20H17.5C18.3 20 19 19.3 19 18.5V17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Search Pill -->
+        <div class="global-search-pill">
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="globalSearchInput" placeholder="ค้นหารายการ เช่น ยอดขาย, ค่าวัตถุดิบ, ค่าน้ำ ค่าไฟ...">
+        </div>
+      </header>
+
+      <!-- Shared Period Switcher Bar (Visible on Home & Summary) -->
+      <section class="period-strip soft-card" id="periodStrip" aria-label="เลือกช่วงเวลาสรุปยอด">
+        <div class="period-tabs" role="tablist" aria-label="รูปแบบการสรุปยอด">
+          <button type="button" class="tab-pill" role="tab" data-period="daily" aria-selected="false">รายวัน</button>
+          <button type="button" class="tab-pill" role="tab" data-period="weekly" aria-selected="true">รายสัปดาห์</button>
+          <button type="button" class="tab-pill" role="tab" data-period="monthly" aria-selected="false">รายเดือน</button>
+        </div>
+
+        <div class="period-nav">
+          <button type="button" class="nav-circle" id="btnPrevPeriod" aria-label="ช่วงเวลาก่อนหน้า">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="period-label-wrap">
+            <span class="period-label" id="periodLabel">กำลังโหลด...</span>
+            <input type="date" id="quickDateJump" class="hidden-date-input" aria-label="เลือกวันที่ที่ต้องการดูสรุป">
+          </div>
+          <button type="button" class="nav-circle" id="btnNextPeriod" aria-label="ช่วงเวลาถัดไป">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="today-chip" id="btnToday">สัปดาห์นี้</button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VIEW 1: HOME (Torra-Inspired Soft White-Blue Dashboard)
+           ================================================================= -->
+      <div class="view-section" id="view-home">
+        <!-- Top Quick Action 2x2 Grid Card (mirrors Screenshot 1 top) -->
+        <section class="soft-card action-hub-card" aria-label="ปุ่มบันทึกรวดเร็ว">
+          <div class="action-grid-2x2">
+            <button type="button" class="pill-btn pill-white" data-action="add-backdate">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="3" y="4.5" width="14" height="12.5" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M6.5 2.8V5.5M13.5 2.8V5.5M3 8.5H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span>ลงรายการย้อนหลัง</span>
+            </button>
+
+            <button type="button" class="pill-btn pill-white" data-action="add-expense">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>จดรายจ่ายเอง</span>
+            </button>
+
+            <button type="button" class="pill-btn pill-primary" data-action="add-income">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M11 2.5L4.5 11H10L9 17.5L15.5 9H10L11 2.5Z" fill="#FDE047" stroke="#FDE047" stroke-width="1.2" stroke-linejoin="round"/>
+              </svg>
+              <span>เพิ่มรายรับ</span>
+            </button>
+
+            <button type="button" class="pill-btn pill-white" id="btnHomeSyncCloud">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M6.5 14.5H5.5C3.84 14.5 2.5 13.16 2.5 11.5C2.5 10.02 3.57 8.79 4.98 8.55C5.45 6.24 7.5 4.5 9.95 4.5C12.74 4.5 15 6.76 15 9.55C16.4 9.78 17.5 10.99 17.5 12.45C17.5 13.58 16.58 14.5 15.45 14.5H13.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M10 10V16M10 10L7.8 12.2M10 10L12.2 12.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>ซิงค์คลาวด์</span>
+            </button>
+          </div>
+
+          <div class="status-pill-bar">
+            <div class="status-left">
+              <span class="status-badge" id="networkStatusBadge">พร้อมบันทึก</span>
+              <span class="status-text" id="todayStatusText">วันนี้บันทึกแล้ว 0 รายการ</span>
+            </div>
+            <button type="button" class="status-link" data-jump-view="summary">ดูกราฟ & สถิติ ▾</button>
+          </div>
+        </section>
+
+        <!-- Responsive 2-column grid on Desktop, stacked on Mobile -->
+        <div class="dashboard-columns">
+          <!-- Left / Main Column -->
+          <div class="col-stack">
+            <!-- Collapsible Mascot Ledger Card (mirrors "Torra · สมุดบันทึกรายจ่าย") -->
+            <section class="soft-card mascot-journal-card">
+              <div class="journal-header">
+                <div class="journal-brand">
+                  <img src="assets/mascot-avatar.jpg" alt="มาสคอตบ้านสวนมะลิ" class="journal-avatar">
+                  <div>
+                    <h2 class="journal-title">บ้านสวนมะลิ · สมุดบัญชีร้านค้า</h2>
+                    <p class="journal-sub" id="journalSub">บันทึกแล้ว 0 รายการ • สรุปอัตโนมัติ</p>
+                  </div>
+                </div>
+                <button type="button" class="collapse-pill" id="btnToggleHero" aria-expanded="true">
+                  <span>ย่อ ▲</span>
+                </button>
+              </div>
+
+              <div class="journal-body" id="journalHeroBody">
+                <div class="hero-visual-box">
+                  <img src="assets/mascot-hero.jpg" alt="น้องมะลิช่วยจดบัญชีร้านบ้านสวนมะลิ" class="hero-illustration">
+                  <div class="floating-ok-pill">
+                    <span class="ok-dot" aria-hidden="true">✓</span>
+                    <span>บันทึกรายการแล้ว!</span>
+                  </div>
+                  <div class="floating-glass-summary">
+                    <div class="glass-row">
+                      <span class="glass-label" id="glassLatestLabel">รายการล่าสุด</span>
+                      <span class="glass-val" id="glassLatestAmount">฿0</span>
+                    </div>
+                    <div class="glass-row">
+                      <span class="glass-label">กำไรสุทธิช่วงนี้</span>
+                      <span class="glass-val is-accent" id="glassNetAmount">฿0</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="journal-footnote">✨ บ้านสวนมะลิ Little Journal • เก็บทุกรายรับ–รายจ่ายด้วยความใส่ใจ</p>
+              </div>
+            </section>
+
+            <!-- KPI Summary Row (3 Soft Pastel Tiles) -->
+            <section class="kpi-row" aria-label="สรุปยอดรวม">
+              <article class="kpi-tile kpi-tile-income">
+                <div class="kpi-tile-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 14L8.5 9.5L11.5 12.5L16 6M16 6H12M16 6V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="kpi-tile-label">รายรับรวม</div>
+                <div class="kpi-tile-value" id="homeKpiIncome">฿0.00</div>
+                <div class="kpi-tile-meta" id="homeKpiIncomeCount">0 รายการ</div>
+              </article>
+
+              <article class="kpi-tile kpi-tile-expense">
+                <div class="kpi-tile-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 6L8.5 10.5L11.5 7.5L16 14M16 14H12M16 14V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="kpi-tile-label">รายจ่ายรวม</div>
+                <div class="kpi-tile-value" id="homeKpiExpense">฿0.00</div>
+                <div class="kpi-tile-meta" id="homeKpiExpenseCount">0 รายการ</div>
+              </article>
+
+              <article class="kpi-tile kpi-tile-balance">
+                <div class="kpi-tile-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <rect x="3" y="5" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+                    <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.8"/>
+                  </svg>
+                </div>
+                <div class="kpi-tile-label">กำไรสุทธิ</div>
+                <div class="kpi-tile-value" id="homeKpiBalance">฿0.00</div>
+                <div class="kpi-tile-meta" id="homeKpiMargin">อัตรากำไร 0%</div>
+              </article>
+            </section>
+
+            <!-- Recent Transactions Section (mirrors "รายการล่าสุด") -->
+            <section class="section-block">
+              <div class="section-heading-row">
+                <h2 class="section-heading">
+                  <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7.5" stroke="#0B63F6" stroke-width="1.8"/>
+                    <path d="M10 6V10.2L12.8 12" stroke="#0B63F6" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <span>รายการล่าสุด</span>
+                </h2>
+                <button type="button" class="section-link" data-jump-view="records">ดูทั้งหมด ›</button>
+              </div>
+              <div class="tx-card-list" id="homeRecentList"></div>
+            </section>
+          </div>
+
+          <!-- Right Column on Desktop (Stacked below on Mobile) -->
+          <div class="col-stack">
+            <!-- Category Donut Summary Card (mirrors "สรุปค่าใช้จ่ายรายหมวดหมู่") -->
+            <section class="section-block">
+              <div class="section-heading-row">
+                <h2 class="section-heading">
+                  <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 16V10M10 16V4M16 16V8" stroke="#0B63F6" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <span>สรุปรายหมวดหมู่</span>
+                </h2>
+                <div class="mini-pill-switch" role="group" aria-label="สลับดูรายจ่ายหรือรายรับ">
+                  <button type="button" class="mini-pill active" data-donut-type="expense">รายจ่าย</button>
+                  <button type="button" class="mini-pill" data-donut-type="income">รายรับ</button>
+                </div>
+              </div>
+
+              <div class="soft-card donut-card">
+                <div class="donut-layout" id="homeDonutContainer"></div>
+              </div>
+            </section>
+
+            <!-- Bar Chart Trend Preview Card -->
+            <section class="section-block">
+              <div class="section-heading-row">
+                <h2 class="section-heading">
+                  <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <rect x="3" y="4" width="14" height="12" rx="2.5" stroke="#0B63F6" stroke-width="1.8"/>
+                    <path d="M7 12V9M10 12V7M13 12V10" stroke="#0B63F6" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <span id="homeBarTitle">กราฟเปรียบเทียบรายสัปดาห์</span>
+                </h2>
+                <div class="chart-legend-mini">
+                  <span><i class="dot-blue"></i>รับ</span>
+                  <span><i class="dot-sky"></i>จ่าย</span>
+                </div>
+              </div>
+
+              <div class="soft-card bar-card">
+                <div id="homeBarContainer" class="bar-chart-host"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           VIEW 2: SUMMARY (Deep Daily / Weekly / Monthly Analytics)
+           ================================================================= -->
+      <div class="view-section" id="view-summary" hidden>
+        <section class="kpi-row" aria-label="สรุปยอดช่วงเวลาที่เลือก">
+          <article class="kpi-tile kpi-tile-income">
+            <div class="kpi-tile-label">รายรับรวม</div>
+            <div class="kpi-tile-value" id="sumKpiIncome">฿0.00</div>
+            <div class="kpi-tile-meta" id="sumKpiIncomeCount">0 รายการ</div>
+          </article>
+          <article class="kpi-tile kpi-tile-expense">
+            <div class="kpi-tile-label">รายจ่ายรวม</div>
+            <div class="kpi-tile-value" id="sumKpiExpense">฿0.00</div>
+            <div class="kpi-tile-meta" id="sumKpiExpenseCount">0 รายการ</div>
+          </article>
+          <article class="kpi-tile kpi-tile-balance">
+            <div class="kpi-tile-label">กำไรสุทธิ / คงเหลือ</div>
+            <div class="kpi-tile-value" id="sumKpiBalance">฿0.00</div>
+            <div class="kpi-tile-meta" id="sumKpiMargin">อัตรากำไร 0%</div>
+          </article>
+        </section>
+
+        <div class="dashboard-columns">
+          <div class="soft-card bar-card">
+            <div class="card-top-row">
+              <div>
+                <h2 class="card-h2" id="sumBarTitle">กราฟเปรียบเทียบรายรับ–รายจ่าย</h2>
+                <p class="card-p" id="sumBarSubtitle">เปรียบเทียบตามช่วงเวลาที่เลือก</p>
+              </div>
+              <div class="chart-legend-mini">
+                <span><i class="dot-blue"></i>รายรับ</span>
+                <span><i class="dot-sky"></i>รายจ่าย</span>
+              </div>
+            </div>
+            <div id="sumBarContainer" class="bar-chart-host"></div>
+          </div>
+
+          <div class="soft-card donut-card">
+            <div class="card-top-row">
+              <div>
+                <h2 class="card-h2">สัดส่วนตามหมวดหมู่</h2>
+                <p class="card-p">แยกประเภทรายรับและรายจ่าย</p>
+              </div>
+              <div class="mini-pill-switch">
+                <button type="button" class="mini-pill active" data-donut-type="expense">รายจ่าย</button>
+                <button type="button" class="mini-pill" data-donut-type="income">รายรับ</button>
+              </div>
+            </div>
+            <div class="donut-layout" id="sumDonutContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           VIEW 3: RECORDS (Full List, Search, Filter, Backdate, Edit, Delete)
+           ================================================================= -->
+      <div class="view-section" id="view-records" hidden>
+        <section class="soft-card records-toolbar">
+          <div class="filter-chips" role="group" aria-label="กรองประเภทรายการ">
+            <button type="button" class="filter-chip active" data-filter-type="all">ทั้งหมด <span class="chip-count" id="countAll">0</span></button>
+            <button type="button" class="filter-chip" data-filter-type="income">รายรับ <span class="chip-count" id="countIncome">0</span></button>
+            <button type="button" class="filter-chip" data-filter-type="expense">รายจ่าย <span class="chip-count" id="countExpense">0</span></button>
+            <button type="button" class="filter-chip" data-filter-type="backdated">ลงย้อนหลัง <span class="chip-count" id="countBackdated">0</span></button>
+          </div>
+          <div class="records-right-actions">
+            <label class="scope-toggle">
+              <input type="checkbox" id="chkAllTime">
+              <span>แสดงทุกช่วงเวลา</span>
+            </label>
+            <button type="button" class="pill-btn pill-soft pill-sm" data-action="add-backdate">+ ลงย้อนหลัง</button>
+          </div>
+        </section>
+
+        <div class="tx-card-list" id="recordsFullList"></div>
+      </div>
+
+      <!-- =================================================================
+           VIEW 4: SETTINGS (PWA Install, Custom Categories, Cloud Sync, Backup)
+           ================================================================= -->
+      <div class="view-section" id="view-settings" hidden>
+        <!-- App & PWA Install Card -->
+        <section class="soft-card settings-card">
+          <div class="settings-hero">
+            <img src="assets/mascot-avatar.jpg" alt="มาสคอตบ้านสวนมะลิ" class="settings-avatar">
+            <div>
+              <h2 class="card-h2">บ้านสวนมะลิ · สมุดบัญชีร้านค้า</h2>
+              <p class="card-p">รองรับการใช้งานแบบออฟไลน์ (PWA) ทั้ง iOS, Android, แท็บเล็ต และคอมพิวเตอร์</p>
+            </div>
+          </div>
+
+          <div class="pwa-install-banner">
+            <div>
+              <div class="settings-label">ติดตั้งเป็นแอปบนหน้าจอหลัก</div>
+              <div class="settings-desc" id="pwaInstallHint">เปิดใช้งานได้รวดเร็วเหมือนแอปมือถือ และบันทึกได้แม้ไม่มีอินเทอร์เน็ต</div>
+            </div>
+            <button type="button" class="pill-btn pill-primary pill-sm" id="btnInstallPwa">ติดตั้งแอป</button>
+          </div>
+        </section>
+
+        <!-- Custom Category Manager Card -->
+        <section class="soft-card settings-card">
+          <div class="card-top-row">
+            <div>
+              <h2 class="card-h2">จัดการหมวดหมู่ของร้าน</h2>
+              <p class="card-p">เพิ่มหรือลบหมวดหมู่รายรับ–รายจ่ายให้ตรงกับร้านบ้านสวนมะลิของคุณ</p>
+            </div>
+            <div class="mini-pill-switch" role="group" aria-label="เลือกประเภทหมวดหมู่ที่ต้องการจัดการ">
+              <button type="button" class="mini-pill active" data-cat-mgr-type="expense">รายจ่าย</button>
+              <button type="button" class="mini-pill" data-cat-mgr-type="income">รายรับ</button>
+            </div>
+          </div>
+
+          <form id="addCategoryForm" class="cat-add-form">
+            <input type="text" id="newCategoryInput" class="form-input" placeholder="พิมพ์ชื่อหมวดหมู่ใหม่ เช่น ค่าดอกมะลิสด, ค่าเมล็ดกาแฟ..." required>
+            <button type="submit" class="pill-btn pill-primary pill-sm">+ เพิ่มหมวดหมู่</button>
+          </form>
+
+          <div class="cat-chip-grid" id="categoryManagerList"></div>
+
+          <div class="cat-footer-row">
+            <button type="button" class="section-link" id="btnResetCategories">คืนค่าหมวดหมู่เริ่มต้น</button>
+          </div>
+        </section>
+
+        <!-- Cloud Sync (Supabase) Card -->
+        <section class="soft-card settings-card">
+          <div class="card-top-row">
+            <div>
+              <h2 class="card-h2">ซิงค์ข้อมูลข้ามอุปกรณ์ (Cloud Sync)</h2>
+              <p class="card-p">เชื่อมต่อ Supabase ฟรี เพื่อซิงค์ข้อมูลระหว่างมือถือและคอมพิวเตอร์แบบเรียลไทม์</p>
+            </div>
+            <span class="status-badge" id="syncStatusPill">ยังไม่เชื่อมต่อ</span>
+          </div>
+
+          <form id="syncConfigForm" class="sync-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="syncUrl" class="form-label">Supabase Project URL</label>
+                <input type="url" id="syncUrl" class="form-input" placeholder="https://xxxxx.supabase.co">
+              </div>
+              <div class="form-group">
+                <label for="syncShopCode" class="form-label">รหัสร้านค้า (ใช้ตรงกันทุกเครื่อง)</label>
+                <input type="text" id="syncShopCode" class="form-input" placeholder="baansuanmali" value="baansuanmali">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="syncAnonKey" class="form-label">Supabase Anon Public Key</label>
+              <input type="password" id="syncAnonKey" class="form-input" placeholder="eyJhbGciOi...">
+            </div>
+            <div class="sync-actions-row">
+              <button type="submit" class="pill-btn pill-primary pill-sm">บันทึกและซิงค์ตอนนี้</button>
+              <button type="button" class="pill-btn pill-soft pill-sm" id="btnCopySyncSql">คัดลอก SQL สร้างตาราง</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Backup, Export & Data Tools Card -->
+        <section class="soft-card settings-card">
+          <h2 class="card-h2">สำรองข้อมูลและส่งออก</h2>
+          <div class="settings-list">
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">ส่งออกไฟล์ CSV (เปิดใน Excel)</div>
+                <div class="settings-desc">รองรับภาษาไทยสมบูรณ์ เหมาะสำหรับทำบัญชีหรือส่งให้ฝ่ายบัญชี</div>
+              </div>
+              <button type="button" class="pill-btn pill-primary pill-sm" id="btnExportAllCsv">ส่งออก CSV</button>
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">สำรอง / ย้ายข้อมูลด้วยไฟล์ JSON</div>
+                <div class="settings-desc">ดาวน์โหลดไฟล์สำรองทั้งหมด (รวมหมวดหมู่ที่ตั้งเอง) หรือนำเข้าจากอีกเครื่อง</div>
+              </div>
+              <div class="inline-btn-group">
+                <button type="button" class="pill-btn pill-soft pill-sm" id="btnExportJson">สำรอง JSON</button>
+                <label class="pill-btn pill-white pill-sm file-import-label">
+                  <span>นำเข้า JSON</span>
+                  <input type="file" id="inputImportJson" accept=".json,application/json" hidden>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">โหลดข้อมูลตัวอย่างร้านค้า</div>
+                <div class="settings-desc">เติมรายการตัวอย่างรายวัน รายสัปดาห์ และรายเดือน เพื่อทดสอบดูกราฟ</div>
+              </div>
+              <button type="button" class="pill-btn pill-soft pill-sm" id="btnSeedDemo">โหลดตัวอย่าง</button>
+            </div>
+
+            <div class="settings-row">
+              <div>
+                <div class="settings-label">ล้างข้อมูลทั้งหมด</div>
+                <div class="settings-desc">ลบรายการรายรับ–รายจ่ายทั้งหมดเพื่อเริ่มต้นบันทึกบัญชีจริงของร้าน</div>
+              </div>
+              <button type="button" class="pill-btn pill-danger-soft pill-sm" id="btnClearAll">ล้างข้อมูล</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Floating Bottom Navigation Bar (Mobile & Tablet — mirrors both Screenshots!) -->
+    <nav class="bottom-nav" aria-label="แถบนำทางด้านล่าง">
+      <button type="button" class="bottom-nav-item active" data-view="home" aria-current="page">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 10.5L12 4L20 10.5V19C20 19.55 19.55 20 19 20H15V14H9V20H5C4.45 20 4 19.55 4 19V10.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        </svg>
+        <span>หน้าแรก</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-view="summary">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="15" rx="3" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M8 3V6M16 3V6M4 10H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>สรุปยอด</span>
+      </button>
+
+      <!-- Center Mascot Quick-Add Button -->
+      <button type="button" class="center-mascot-btn" data-action="add-income" aria-label="เพิ่มรายการใหม่" title="แตะเพื่อเพิ่มรายการใหม่">
+        <img src="assets/mascot-avatar.jpg" alt="เพิ่มรายการใหม่" class="center-mascot-img">
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-view="records">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="5" y="4" width="14" height="16" rx="2.5" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M9 9H15M9 13H15M9 17H12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>รายการ</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-view="settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M12 3V5.5M12 18.5V21M3 12H5.5M18.5 12H21M5.6 5.6L7.4 7.4M16.6 16.6L18.4 18.4M18.4 5.6L16.6 7.4M7.4 16.6L5.6 18.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>ตั้งค่า</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Add / Edit Transaction Modal Dialog -->
+  <dialog id="transactionDialog" class="modal-dialog" closedby="any" aria-labelledby="txDialogTitle">
+    <div class="modal-header">
+      <h1 id="txDialogTitle" class="modal-title">เพิ่มรายการใหม่</h1>
+      <button type="button" class="modal-close" id="btnCloseTxDialog" aria-label="ปิดหน้าต่าง">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="transactionForm" class="modal-form">
+      <input type="hidden" id="txId">
+
+      <div class="form-group">
+        <span class="form-label">ประเภทรายการ</span>
+        <div class="type-segmented">
+          <label class="seg-option seg-income">
+            <input type="radio" name="txType" value="income" checked>
+            <span>รายรับ</span>
+          </label>
+          <label class="seg-option seg-expense">
+            <input type="radio" name="txType" value="expense">
+            <span>รายจ่าย</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="txAmount" class="form-label">จำนวนเงิน (บาท) <span class="req">*</span></label>
+          <input type="number" id="txAmount" class="form-input amount-input" placeholder="0.00" step="0.01" min="0.01" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="txDate" class="form-label">วันที่ทำรายการ <span class="req">*</span></label>
+          <input type="date" id="txDate" class="form-input" required>
+          <span class="form-hint" id="backdateHint">สามารถเลือกวันที่ย้อนหลังได้</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="txCategory" class="form-label">หมวดหมู่ <span class="req">*</span></label>
+          <select id="txCategory" class="form-input" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="txPayment" class="form-label">ช่องทางชำระเงิน</label>
+          <select id="txPayment" class="form-input">
+            <option value="เงินสด">เงินสด</option>
+            <option value="โอนเงิน / พร้อมเพย์">โอนเงิน / พร้อมเพย์</option>
+            <option value="บัตรเครดิต / เดบิต">บัตรเครดิต / เดบิต</option>
+            <option value="แอปเดลิเวอรี่">แอปเดลิเวอรี่</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="txNote" class="form-label">รายละเอียดเพิ่มเติม / หมายเหตุ</label>
+        <input type="text" id="txNote" class="form-input" placeholder="เช่น ขายเครื่องดื่มหน้าร้าน, ซื้อวัตถุดิบ, ค่าไฟ">
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="pill-btn pill-white pill-sm" id="btnCancelTx">ยกเลิก</button>
+        <button type="submit" class="pill-btn pill-primary pill-sm" id="btnSubmitTx">บันทึกรายการ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Delete Confirmation Modal Dialog -->
+  <dialog id="confirmDialog" class="modal-dialog modal-sm" closedby="any" aria-labelledby="confirmTitle">
+    <div class="modal-header">
+      <h1 id="confirmTitle" class="modal-title">ยืนยันการลบรายการ</h1>
+    </div>
+    <p class="confirm-text" id="confirmMessage">คุณต้องการลบรายการนี้ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้</p>
+    <form method="dialog" class="modal-footer">
+      <button type="submit" value="cancel" class="pill-btn pill-white pill-sm" autofocus>ยกเลิก</button>
+      <button type="submit" value="confirm" class="pill-btn pill-danger pill-sm" id="btnConfirmAction">ลบรายการ</button>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
