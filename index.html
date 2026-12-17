@@ -166,7 +166,7 @@
                 <path d="M6.5 14.5H5.5C3.84 14.5 2.5 13.16 2.5 11.5C2.5 10.02 3.57 8.79 4.98 8.55C5.45 6.24 7.5 4.5 9.95 4.5C12.74 4.5 15 6.76 15 9.55C16.4 9.78 17.5 10.99 17.5 12.45C17.5 13.58 16.58 14.5 15.45 14.5H13.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
                 <path d="M10 10V16M10 10L7.8 12.2M10 10L12.2 12.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              <span>ซิงค์คลาวด์</span>
+              <span>ซิงค์ MySQL</span>
             </button>
           </div>
 
@@ -443,21 +443,21 @@
           </div>
         </section>
 
-        <!-- Cloud Sync (Supabase) Card -->
+        <!-- MySQL / phpMyAdmin Sync Card -->
         <section class="soft-card settings-card">
           <div class="card-top-row">
             <div>
-              <h2 class="card-h2">ซิงค์ข้อมูลข้ามอุปกรณ์ (Cloud Sync)</h2>
-              <p class="card-p">เชื่อมต่อ Supabase ฟรี เพื่อซิงค์ข้อมูลระหว่างมือถือและคอมพิวเตอร์แบบเรียลไทม์</p>
+              <h2 class="card-h2">เชื่อมต่อฐานข้อมูล SQL (phpMyAdmin / MySQL)</h2>
+              <p class="card-p">นำเข้าไฟล์ <code>database/baansuanmali.sql</code> ใน phpMyAdmin แล้วตั้งค่า <code>api/config.php</code> เพื่อซิงค์ข้อมูลข้ามทุกอุปกรณ์</p>
             </div>
-            <span class="status-badge" id="syncStatusPill">ยังไม่เชื่อมต่อ</span>
+            <span class="status-badge" id="syncStatusPill">พร้อมเชื่อมต่อ</span>
           </div>
 
           <form id="syncConfigForm" class="sync-form">
             <div class="form-row">
               <div class="form-group">
-                <label for="syncUrl" class="form-label">Supabase Project URL</label>
-                <input type="url" id="syncUrl" class="form-input" placeholder="https://xxxxx.supabase.co">
+                <label for="syncUrl" class="form-label">URL ของ PHP API</label>
+                <input type="text" id="syncUrl" class="form-input" placeholder="./api/sync.php หรือ https://yourdomain.com/api/sync.php" value="./api/sync.php">
               </div>
               <div class="form-group">
                 <label for="syncShopCode" class="form-label">รหัสร้านค้า (ใช้ตรงกันทุกเครื่อง)</label>
@@ -465,12 +465,13 @@
               </div>
             </div>
             <div class="form-group">
-              <label for="syncAnonKey" class="form-label">Supabase Anon Public Key</label>
-              <input type="password" id="syncAnonKey" class="form-input" placeholder="eyJhbGciOi...">
+              <label for="syncAnonKey" class="form-label">API Key (ไม่บังคับ — ต้องตรงกับใน api/config.php)</label>
+              <input type="password" id="syncAnonKey" class="form-input" placeholder="เว้นว่างได้หากไม่ได้ตั้งค่า api_key">
             </div>
             <div class="sync-actions-row">
-              <button type="submit" class="pill-btn pill-primary pill-sm">บันทึกและซิงค์ตอนนี้</button>
-              <button type="button" class="pill-btn pill-soft pill-sm" id="btnCopySyncSql">คัดลอก SQL สร้างตาราง</button>
+              <button type="submit" class="pill-btn pill-primary pill-sm">บันทึกและซิงค์ MySQL ตอนนี้</button>
+              <button type="button" class="pill-btn pill-soft pill-sm" id="btnDownloadSql">ดาวน์โหลดไฟล์ .sql</button>
+              <button type="button" class="pill-btn pill-white pill-sm" id="btnCopySyncSql">คัดลอก SQL</button>
             </div>
           </form>
         </section>

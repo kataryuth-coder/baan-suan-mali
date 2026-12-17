@@ -1,6 +1,6 @@
 // บ้านสวนมะลิ — Offline-First PWA Service Worker
 
-const CACHE_NAME = 'baansuanmali-pwa-v2';
+const CACHE_NAME = 'baansuanmali-pwa-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -39,8 +39,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Never cache Supabase API calls
-  if (url.pathname.includes('/rest/v1/')) return;
+  // Never cache PHP/MySQL API calls
+  if (url.pathname.includes('/api/') || url.pathname.endsWith('.php')) return;
 
   // Same-origin app shell & assets: stale-while-revalidate
   if (url.origin === self.location.origin) {

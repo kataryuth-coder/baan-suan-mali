@@ -1,7 +1,7 @@
 // บ้านสวนมะลิ — Cross-Platform Offline-First PWA & Cloud Sync App Controller
 
 import {
-  SUPABASE_SETUP_SQL,
+  MYSQL_PHPMYADMIN_SQL,
   ensureTemporal,
   getTodayPlainDate,
   parsePlainDate,
@@ -18,7 +18,7 @@ import {
   resetCategories,
   loadSyncConfig,
   saveSyncConfig,
-  syncTransactionsWithSupabase,
+  syncWithMySqlApi,
   createSampleTransactions,
 } from './store.js';
 import { renderDonutBreakdown, renderSummaryChart } from './charts.js';
@@ -26,7 +26,8 @@ import { renderDonutBreakdown, renderSummaryChart } from './charts.js';
 const state = {
   transactions: [],
   categories: { income: [], expense: [] },
-  syncConfig: { url: '', anonKey: '', shopCode: 'baansuanmali', lastSyncedAt: null },
+  categoriesUpdatedAt: Date.now(),
+  syncConfig: { apiUrl: './api/sync.php', apiKey: '', shopCode: 'baansuanmali', lastSyncedAt: null },
   isSyncing: false,
   deferredInstallPrompt: null,
   activeView: 'home',   // 'home' | 'summary' | 'records' | 'settings'
@@ -115,6 +116,7 @@ const els = {
   syncUrl: document.getElementById('syncUrl'),
   syncShopCode: document.getElementById('syncShopCode'),
   syncAnonKey: document.getElementById('syncAnonKey'),
+  btnDownloadSql: document.getElementById('btnDownloadSql'),
   btnCopySyncSql: document.getElementById('btnCopySyncSql'),
 
   btnTopExport: document.getElementById('btnTopExport'),
@@ -384,9 +386,11 @@ function bindEvents() {
       return;
     }
     list.push(name);
+    state.categoriesUpdatedAt = Date.now();
     saveCategories(state.categories);
     els.newCategoryInput.value = '';
     renderCategoryManager();
+    if (isCloudConfigured() && navigator.onLine) runCloudSync({ silent: true });
     showToast(`เพิ่มหมวดหมู่ "${name}" เรียบร้อยแล้ว`);
   });
 
@@ -403,12 +407,12 @@ function bindEvents() {
     });
   });
 
-  // Cloud Sync (Supabase)
+  // MySQL / phpMyAdmin Sync
   els.btnHomeSyncCloud.addEventListener('click', () => {
     if (!isCloudConfigured()) {
       switchView('settings');
       els.syncUrl.focus();
-      showToast('กรุณากรอกค่าเชื่อมต่อ Supabase เพื่อเปิดใช้งานซิงค์คลาวด์');
+      showToast('กรุณากรอก URL ของ PHP API เพื่อซิงค์ฐานข้อมูล MySQL');
       return;
     }
     runCloudSync({ silent: false });
@@ -418,23 +422,24 @@ function bindEvents() {
     e.preventDefault();
     state.syncConfig = {
       ...state.syncConfig,
-      url: els.syncUrl.value.trim(),
-      anonKey: els.syncAnonKey.value.trim(),
+      apiUrl: els.syncUrl.value.trim() || './api/sync.php',
+      apiKey: els.syncAnonKey.value.trim(),
       shopCode: els.syncShopCode.value.trim() || 'baansuanmali',
     };
     saveSyncConfig(state.syncConfig);
-    if (!isCloudConfigured()) {
-      updateSyncUi();
-      showToast('กรุณากรอกทั้ง Supabase Project URL และ Anon Key');
-      return;
-    }
     runCloudSync({ silent: false });
+  });
+
+  els.btnDownloadSql.addEventListener('click', () => {
+    const blob = new Blob([MYSQL_PHPMYADMIN_SQL], { type: 'application/sql;charset=utf-8;' });
+    downloadBlob(blob, 'baansuanmali.sql');
+    showToast('ดาวน์โหลดไฟล์ baansuanmali.sql แล้ว นำไป Import ใน phpMyAdmin ได้เลย');
   });
 
   els.btnCopySyncSql.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(SUPABASE_SETUP_SQL);
-      showToast('คัดลอกคำสั่ง SQL แล้ว นำไปวางใน Supabase SQL Editor ได้เลย');
+      await navigator.clipboard.writeText(MYSQL_PHPMYADMIN_SQL);
+      showToast('คัดลอกคำสั่ง SQL แล้ว นำไปวางในแท็บ SQL ของ phpMyAdmin ได้เลย');
     } catch {
       showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
     }
@@ -494,12 +499,12 @@ function bindEvents() {
 }
 
 function isCloudConfigured() {
-  return Boolean(state.syncConfig.url && state.syncConfig.anonKey);
+  return Boolean(state.syncConfig.apiUrl);
 }
 
 function hydrateSyncForm() {
-  els.syncUrl.value = state.syncConfig.url || '';
-  els.syncAnonKey.value = state.syncConfig.anonKey || '';
+  els.syncUrl.value = state.syncConfig.apiUrl || './api/sync.php';
+  els.syncAnonKey.value = state.syncConfig.apiKey || '';
   els.syncShopCode.value = state.syncConfig.shopCode || 'baansuanmali';
   updateSyncUi();
 }
@@ -510,7 +515,7 @@ function updateNetworkStatus() {
     els.networkStatusBadge.classList.add('is-offline');
     els.networkStatusBadge.classList.remove('is-synced');
   } else if (isCloudConfigured() && state.syncConfig.lastSyncedAt) {
-    els.networkStatusBadge.textContent = 'ซิงค์คลาวด์แล้ว';
+    els.networkStatusBadge.textContent = 'ซิงค์ MySQL แล้ว';
     els.networkStatusBadge.classList.remove('is-offline');
     els.networkStatusBadge.classList.add('is-synced');
   } else {
@@ -521,7 +526,7 @@ function updateNetworkStatus() {
 
 function updateSyncUi() {
   if (!isCloudConfigured()) {
-    els.syncStatusPill.textContent = 'ยังไม่เชื่อมต่อ';
+    els.syncStatusPill.textContent = 'ยังไม่ตั้งค่า URL';
     els.syncStatusPill.classList.remove('is-synced');
   } else if (state.isSyncing) {
     els.syncStatusPill.textContent = 'กำลังซิงค์...';
@@ -530,10 +535,10 @@ function updateSyncUi() {
       hour: '2-digit',
       minute: '2-digit',
     });
-    els.syncStatusPill.textContent = `เชื่อมต่อแล้ว (${timeStr})`;
+    els.syncStatusPill.textContent = `ซิงค์ MySQL แล้ว (${timeStr})`;
     els.syncStatusPill.classList.add('is-synced');
   } else {
-    els.syncStatusPill.textContent = 'พร้อมซิงค์';
+    els.syncStatusPill.textContent = 'พร้อมเชื่อมต่อ';
   }
   updateNetworkStatus();
 }
@@ -548,15 +553,22 @@ async function runCloudSync({ silent = false } = {}) {
   state.isSyncing = true;
   updateSyncUi();
   try {
-    const merged = await syncTransactionsWithSupabase(state.syncConfig, state.transactions);
-    state.transactions = merged;
+    const result = await syncWithMySqlApi(
+      state.syncConfig,
+      state.transactions,
+      state.categories,
+      state.categoriesUpdatedAt
+    );
+    state.transactions = result.transactions;
+    state.categories = result.categories;
     saveTransactions(state.transactions);
+    saveCategories(state.categories);
     state.syncConfig.lastSyncedAt = Date.now();
     saveSyncConfig(state.syncConfig);
     renderAll();
-    if (!silent) showToast('ซิงค์ข้อมูลข้ามอุปกรณ์เรียบร้อยแล้ว');
+    if (!silent) showToast('ซิงค์ฐานข้อมูล MySQL (phpMyAdmin) เรียบร้อยแล้ว');
   } catch (err) {
-    if (!silent) showToast(err.message || 'ซิงค์ข้อมูลไม่สำเร็จ กรุณาตรวจสอบค่า Supabase');
+    if (!silent) showToast(err.message || 'ซิงค์ MySQL ไม่สำเร็จ กรุณาตรวจสอบ api/config.php');
   } finally {
     state.isSyncing = false;
     updateSyncUi();
@@ -570,8 +582,10 @@ function removeCustomCategory(catName) {
     return;
   }
   state.categories[state.catMgrType] = list.filter((c) => c !== catName);
+  state.categoriesUpdatedAt = Date.now();
   saveCategories(state.categories);
   renderCategoryManager();
+  if (isCloudConfigured() && navigator.onLine) runCloudSync({ silent: true });
   showToast(`ลบหมวดหมู่ "${catName}" แล้ว`);
 }
 

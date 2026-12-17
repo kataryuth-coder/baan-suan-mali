@@ -24,28 +24,35 @@ export const DEFAULT_CATEGORIES = {
   ],
 };
 
-export const SUPABASE_SETUP_SQL = `-- รันคำสั่งนี้ใน Supabase SQL Editor เพื่อสร้างตารางซิงค์สำหรับร้านบ้านสวนมะลิ
-create table if not exists public.ledger_entries (
-  id text primary key,
-  shop_code text not null default 'baansuanmali',
-  type text not null,
-  date text not null,
-  category text not null,
-  amount numeric not null,
-  payment text,
-  note text,
-  backdated boolean default false,
-  deleted boolean default false,
-  updated_at bigint not null
-);
+export const MYSQL_PHPMYADMIN_SQL = `CREATE DATABASE IF NOT EXISTS \`baansuanmali_db\`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
 
-alter table public.ledger_entries enable row level security;
+USE \`baansuanmali_db\`;
 
-create policy "Allow anon access for shop sync"
-  on public.ledger_entries
-  for all
-  using (true)
-  with check (true);`;
+CREATE TABLE IF NOT EXISTS \`ledger_entries\` (
+  \`id\` VARCHAR(64) NOT NULL,
+  \`shop_code\` VARCHAR(64) NOT NULL DEFAULT 'baansuanmali',
+  \`type\` ENUM('income', 'expense') NOT NULL,
+  \`date\` DATE NOT NULL,
+  \`category\` VARCHAR(120) NOT NULL,
+  \`amount\` DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  \`payment\` VARCHAR(80) DEFAULT 'เงินสด',
+  \`note\` TEXT NULL,
+  \`backdated\` TINYINT(1) NOT NULL DEFAULT 0,
+  \`deleted\` TINYINT(1) NOT NULL DEFAULT 0,
+  \`updated_at\` BIGINT NOT NULL,
+  PRIMARY KEY (\`id\`),
+  INDEX \`idx_shop_date\` (\`shop_code\`, \`date\`),
+  INDEX \`idx_shop_deleted\` (\`shop_code\`, \`deleted\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS \`shop_categories\` (
+  \`shop_code\` VARCHAR(64) NOT NULL DEFAULT 'baansuanmali',
+  \`categories_json\` LONGTEXT NOT NULL,
+  \`updated_at\` BIGINT NOT NULL,
+  PRIMARY KEY (\`shop_code\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`;
 
 const THAI_MONTHS_SHORT = [
   'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
@@ -262,21 +269,23 @@ export function resetCategories() {
 }
 
 /**
- * Supabase Cloud Sync Config & REST Sync Engine
+ * PHP + MySQL (phpMyAdmin) Sync Config & REST Sync Engine
  */
 export function loadSyncConfig() {
   try {
     const raw = localStorage.getItem(SYNC_CONFIG_KEY);
-    if (!raw) return { url: '', anonKey: '', shopCode: 'baansuanmali', lastSyncedAt: null };
+    if (!raw) {
+      return { apiUrl: './api/sync.php', apiKey: '', shopCode: 'baansuanmali', lastSyncedAt: null };
+    }
     const parsed = JSON.parse(raw);
     return {
-      url: (parsed.url || '').trim(),
-      anonKey: (parsed.anonKey || '').trim(),
+      apiUrl: (parsed.apiUrl || './api/sync.php').trim(),
+      apiKey: (parsed.apiKey || '').trim(),
       shopCode: (parsed.shopCode || 'baansuanmali').trim(),
       lastSyncedAt: parsed.lastSyncedAt || null,
     };
   } catch {
-    return { url: '', anonKey: '', shopCode: 'baansuanmali', lastSyncedAt: null };
+    return { apiUrl: './api/sync.php', apiKey: '', shopCode: 'baansuanmali', lastSyncedAt: null };
   }
 }
 
@@ -284,90 +293,41 @@ export function saveSyncConfig(config) {
   localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(config));
 }
 
-export async function syncTransactionsWithSupabase(config, localTransactions) {
-  const baseUrl = config.url.replace(/\/+$/, '');
-  const shopCode = config.shopCode || 'baansuanmali';
-  const endpoint = `${baseUrl}/rest/v1/ledger_entries`;
-  const headers = {
-    apikey: config.anonKey,
-    Authorization: `Bearer ${config.anonKey}`,
-    'Content-Type': 'application/json',
+export async function syncWithMySqlApi(config, localTransactions, localCategories, categoriesUpdatedAt) {
+  const endpoint = (config.apiUrl || './api/sync.php').trim();
+  const headers = { 'Content-Type': 'application/json' };
+  if (config.apiKey) {
+    headers['X-API-Key'] = config.apiKey;
+  }
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      shop_code: config.shopCode || 'baansuanmali',
+      transactions: localTransactions,
+      categories: localCategories,
+      categories_updated_at: categoriesUpdatedAt || Date.now(),
+    }),
+  });
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error(`เซิร์ฟเวอร์ไม่ตอบกลับเป็น JSON (HTTP ${res.status}) — กรุณาตรวจสอบว่าเปิดรันบน PHP Hosting/XAMPP และตั้งค่า api/config.php แล้ว`);
+  }
+
+  if (!res.ok || !data?.ok) {
+    throw new Error(data?.error || `ซิงค์ฐานข้อมูล MySQL ไม่สำเร็จ (HTTP ${res.status})`);
+  }
+
+  return {
+    transactions: Array.isArray(data.transactions) ? data.transactions : localTransactions,
+    categories: data.categories && data.categories.income && data.categories.expense
+      ? data.categories
+      : localCategories,
   };
-
-  // 1. Fetch remote entries for this shopCode
-  const resGet = await fetch(
-    `${endpoint}?shop_code=eq.${encodeURIComponent(shopCode)}&select=*`,
-    { headers }
-  );
-  if (!resGet.ok) {
-    const errText = await resGet.text();
-    throw new Error(`ดึงข้อมูลจากคลาวด์ไม่สำเร็จ (${resGet.status}): ${errText.slice(0, 120)}`);
-  }
-  const remoteRows = await resGet.json();
-
-  // 2. Merge by id using latest updatedAt (Last-Write-Wins)
-  const mergedMap = new Map();
-  for (const tx of localTransactions) {
-    mergedMap.set(tx.id, {
-      ...tx,
-      updatedAt: tx.updatedAt || Date.now(),
-      deleted: Boolean(tx.deleted),
-    });
-  }
-
-  for (const row of remoteRows) {
-    const remoteTx = {
-      id: row.id,
-      type: row.type,
-      date: row.date,
-      category: row.category,
-      amount: Number(row.amount),
-      payment: row.payment || 'เงินสด',
-      note: row.note || '',
-      backdated: Boolean(row.backdated),
-      deleted: Boolean(row.deleted),
-      updatedAt: Number(row.updated_at) || 0,
-    };
-
-    const existing = mergedMap.get(remoteTx.id);
-    if (!existing || remoteTx.updatedAt > existing.updatedAt) {
-      mergedMap.set(remoteTx.id, remoteTx);
-    }
-  }
-
-  const mergedList = [...mergedMap.values()];
-
-  // 3. Upsert merged list back to Supabase
-  if (mergedList.length > 0) {
-    const payload = mergedList.map((tx) => ({
-      id: tx.id,
-      shop_code: shopCode,
-      type: tx.type,
-      date: tx.date,
-      category: tx.category,
-      amount: tx.amount,
-      payment: tx.payment || 'เงินสด',
-      note: tx.note || '',
-      backdated: Boolean(tx.backdated),
-      deleted: Boolean(tx.deleted),
-      updated_at: tx.updatedAt || Date.now(),
-    }));
-
-    const resUpsert = await fetch(`${endpoint}?on_conflict=id`, {
-      method: 'POST',
-      headers: {
-        ...headers,
-        Prefer: 'resolution=merge-duplicates',
-      },
-      body: JSON.stringify(payload),
-    });
-    if (!resUpsert.ok) {
-      const errText = await resUpsert.text();
-      throw new Error(`อัปโหลดข้อมูลขึ้นคลาวด์ไม่สำเร็จ (${resUpsert.status}): ${errText.slice(0, 120)}`);
-    }
-  }
-
-  return mergedList;
 }
 
 export function createSampleTransactions() {
